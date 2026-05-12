@@ -1,0 +1,100 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "azure_arc_deployment example",
+      "version": "1.0.0"
+    },
+    "WARNING": "THIS TEMPLATE IS FOR EXAMPLE AND EDUCATIONAL PURPOSES ONLY. Do NOT deploy unless you have reviewed it thoroughly and confirmed it is appropriate for your environment."
+  },
+  "parameters": {
+    "projectName": {
+      "type": "string",
+      "defaultValue": "arc-sql-onboarding",
+      "metadata": {
+        "description": "A short name used to generate resource names (e.g., resource group, SPN)."
+      }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "eastus",
+      "metadata": {
+        "description": "Azure region for the resource group."
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {
+        "project": "azure-arc-onboarding",
+        "environment": "example",
+        "disclaimer": "FOR EXAMPLE PURPOSES ONLY"
+      },
+      "metadata": {
+        "description": "Tags applied to all resources."
+      }
+    }
+  },
+  "variables": {
+    "resourceGroupName": "[concat('rg-', parameters('projectName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Resources/resourceGroups",
+      "apiVersion": "2022-09-01",
+      "name": "[variables('resourceGroupName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {}
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "arcOnboardingResources",
+      "resourceGroup": "[variables('resourceGroupName')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/resourceGroups', variables('resourceGroupName'))]"
+      ],
+      "properties": {
+        "mode": "Incremental",
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "resources": [
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "name": "[guid(variables('resourceGroupName'), 'arc-onboarding-role')]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b24988ac-6180-42a0-ab88-20f7382dd24c')]",
+                "principalId": "[parameters('tags').project]",
+                "principalType": "ServicePrincipal",
+                "description": "EXAMPLE ONLY — Contributor role for Arc onboarding service principal"
+              }
+            }
+          ],
+          "outputs": {
+            "resourceGroupName": {
+              "type": "string",
+              "value": "[variables('resourceGroupName')]"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "resourceGroupName": {
+      "type": "string",
+      "value": "[variables('resourceGroupName')]"
+    },
+    "location": {
+      "type": "string",
+      "value": "[parameters('location')]"
+    },
+    "disclaimer": {
+      "type": "string",
+      "value": "THIS DEPLOYMENT IS FOR EXAMPLE PURPOSES ONLY. Verify all resources before use."
+    }
+  }
+}
